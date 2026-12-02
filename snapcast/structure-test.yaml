@@ -40,6 +40,19 @@ fileExistenceTests:
     path: /run/avahi-daemon
     shouldExist: true
 
+  - name: snapweb
+    path: /usr/share/snapweb/assets
+    shouldExist: true
+
+fileContentTests:
+  # the real snapweb, not snapcast-server's placeholder
+  - name: snapweb-index
+    path: /usr/share/snapweb/index.html
+    expectedContents:
+      - 'assets/index-'
+    excludedContents:
+      - 'Snapweb Placeholder'
+
 commandTests:
   - name: snapserver-version
     command: snapserver

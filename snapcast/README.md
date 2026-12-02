@@ -21,3 +21,8 @@ dbus system bus. Each daemon runs in its own container of this image, as
   containers need the host's network (`--network host`, `hostNetwork`).
 - shairport-sync reads `/etc/shairport-sync.conf`: mount one to fix its UDP
   ports (`udp_port_base`, `udp_port_range`).
+- snapweb (snapserver's web interface, Alpine's `snapweb`) is in
+  `/usr/share/snapweb/`: set `doc_root` to it in the `[http]` section of
+  `snapserver.conf`.
+- Built for amd64 and arm64 only (`platforms.txt`): Alpine has no armv7
+  snapweb.
