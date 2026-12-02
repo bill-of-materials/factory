@@ -16,9 +16,57 @@ fileExistenceTests:
     path: /run/snapcast
     shouldExist: true
 
+  - name: librespot
+    path: /usr/bin/librespot
+    shouldExist: true
+
+  - name: shairport-sync
+    path: /usr/bin/shairport-sync
+    shouldExist: true
+
+  - name: avahi-daemon
+    path: /usr/sbin/avahi-daemon
+    shouldExist: true
+
+  - name: dbus-daemon
+    path: /usr/bin/dbus-daemon
+    shouldExist: true
+
+  - name: /run/dbus
+    path: /run/dbus
+    shouldExist: true
+
+  - name: /run/avahi-daemon
+    path: /run/avahi-daemon
+    shouldExist: true
+
 commandTests:
   - name: snapserver-version
     command: snapserver
+    args:
+      - --version
+    exitCode: 0
+
+  - name: librespot-version
+    command: librespot
+    args:
+      - --version
+    exitCode: 0
+
+  - name: shairport-sync-version
+    command: shairport-sync
+    args:
+      - -V
+    exitCode: 0
+
+  - name: avahi-daemon-version
+    command: avahi-daemon
+    args:
+      - --version
+    exitCode: 0
+
+  - name: dbus-daemon-version
+    command: dbus-daemon
     args:
       - --version
     exitCode: 0
