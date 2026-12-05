@@ -20,16 +20,26 @@ commandTests:
       - 'gst'
 
   # what a cast needs: fetch the stream (souphttpsrc), decode what Navidrome
-  # serves (FLAC, MP3, AAC, Opus, Vorbis), convert, write the FIFO
+  # serves (FLAC, MP3, AAC, Opus, Vorbis), convert, write the FIFO. No shell
+  # variables: container-structure-test expands $VAR in args itself
   - name: gst-elements
     command: sh
     args:
       - -c
       - >-
-        for e in souphttpsrc filesink audioconvert audioresample flacparse
-        mpegaudioparse avdec_aac opusdec vorbisdec;
-        do gst-inspect-1.0 --exists "$e" || { echo "missing $e"; exit 1; }; done
+        gst-inspect-1.0 --exists souphttpsrc || echo missing souphttpsrc;
+        gst-inspect-1.0 --exists filesink || echo missing filesink;
+        gst-inspect-1.0 --exists audioconvert || echo missing audioconvert;
+        gst-inspect-1.0 --exists audioresample || echo missing audioresample;
+        gst-inspect-1.0 --exists flacparse || echo missing flacparse;
+        gst-inspect-1.0 --exists mpegaudioparse || echo missing mpegaudioparse;
+        gst-inspect-1.0 --exists avdec_aac || echo missing avdec_aac;
+        gst-inspect-1.0 --exists opusdec || echo missing opusdec;
+        gst-inspect-1.0 --exists vorbisdec || echo missing vorbisdec;
+        true
     exitCode: 0
+    excludedOutput:
+      - 'missing'
 
   # HTTPS stream URLs (Navidrome behind a gateway): GIO's TLS module and CAs
   - name: https-support
