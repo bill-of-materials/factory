@@ -1,7 +1,31 @@
+# go-librespot isn't packaged by Alpine, and its release binaries are built
+# against glibc: built from source here, against Alpine edge's libraries (the
+# same as the final stage's). cgo: alsa, flac and mpg123 (vorbis is Go).
+FROM ghcr.io/bill-of-materials/alpine3:latest@sha256:f270aba2d86db2b289df0a9d167d4b306bd45f419dd09a8dc7fbec275b6e526c AS go-librespot
+
+# renovate: datasource=github-releases depName=devgianlu/go-librespot
+ARG GO_LIBRESPOT_VERSION=v0.10.7
+
+USER root
+
+RUN set -eux \
+    && printf '%s\n' \
+        'https://dl-cdn.alpinelinux.org/alpine/edge/main' \
+        'https://dl-cdn.alpinelinux.org/alpine/edge/community' \
+        > /etc/apk/repositories \
+    && apk add --no-cache go gcc musl-dev pkgconf alsa-lib-dev flac-dev mpg123-dev \
+    && mkdir /src \
+    && curl -fsSL "https://github.com/devgianlu/go-librespot/archive/refs/tags/${GO_LIBRESPOT_VERSION}.tar.gz" \
+        | tar -xz -C /src --strip-components=1 \
+    && cd /src \
+    && CGO_ENABLED=1 GOTOOLCHAIN=local go build -trimpath \
+        -ldflags "-s -w -X github.com/devgianlu/go-librespot.version=${GO_LIBRESPOT_VERSION}" \
+        -o /usr/local/bin/go-librespot ./cmd/daemon
+
 FROM ghcr.io/bill-of-materials/alpine3:latest@sha256:f270aba2d86db2b289df0a9d167d4b306bd45f419dd09a8dc7fbec275b6e526c
 
 LABEL org.opencontainers.image.title="ghcr.io/bill-of-materials/snapcast-server"
-LABEL org.opencontainers.image.description="Snapcast server (snapserver) with snapweb, Spotify Connect (librespot) and AirPlay (shairport-sync) on the alpine3 base image."
+LABEL org.opencontainers.image.description="Snapcast server (snapserver) with snapweb, Spotify Connect (librespot or go-librespot) and AirPlay (shairport-sync) on the alpine3 base image."
 LABEL org.opencontainers.image.base.name="ghcr.io/bill-of-materials/alpine3"
 
 ARG IMAGE_SOURCE
@@ -31,11 +55,14 @@ USER root
 # snapweb is snapserver's web interface (snapcast-server only ships a
 # placeholder page): /usr/share/snapweb, served with doc_root. It isn't
 # built for armv7: platforms.txt.
-# snapserver starts librespot (Spotify Connect) and shairport-sync (AirPlay 1)
-# itself; avahi publishes snapserver's and shairport-sync's mDNS services and
-# talks to them over a dbus system bus. dbus-daemon and avahi-daemon run as
-# app, each in its own container, sockets in /run/dbus and /run/avahi-daemon
-# (snapcast/README.md).
+# snapserver starts Spotify Connect, either librespot (a librespot source)
+# or go-librespot (a process source), and shairport-sync (AirPlay 1) itself;
+# meta_go-librespot.py, snapserver's control script for go-librespot, needs
+# python3, requests and websocket-client. avahi publishes the mDNS services
+# of snapserver, go-librespot and shairport-sync (librespot announces
+# itself), and talks to them over a dbus system bus.
+# dbus-daemon and avahi-daemon run as app, each in its own container, sockets
+# in /run/dbus and /run/avahi-daemon (snapcast/README.md).
 RUN set -eux \
     && printf '%s\n' \
         'https://dl-cdn.alpinelinux.org/alpine/edge/main' \
@@ -50,8 +77,12 @@ RUN set -eux \
         "avahi-tools=${AVAHI_VERSION}" \
         "dbus=${DBUS_VERSION}" \
         "snapweb=${SNAPWEB_VERSION}" \
+        alsa-lib flac-libs mpg123-libs \
+        python3 py3-requests py3-websocket-client \
     && mkdir -p /app /run/snapcast /run/dbus /run/avahi-daemon \
     && chown -R app:app /app /run/snapcast /run/dbus /run/avahi-daemon
+
+COPY --from=go-librespot /usr/local/bin/go-librespot /usr/bin/go-librespot
 
 USER app
 
