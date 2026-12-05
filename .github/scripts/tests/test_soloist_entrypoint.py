@@ -24,6 +24,7 @@ echo >> "$FAKE_LOG/calls"
 """
 
 FAKE_CURL = """#!/bin/sh
+echo "$@" >> "$FAKE_LOG/curl_args"
 out=""; url=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -154,6 +155,29 @@ class SoloistEntrypointTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(self.calls()[-1][0], "old")
         self.assertIn('echo "soloist old"', (self.data / "soloist").read_text())
+
+    def test_broken_download_keeps_previous(self):
+        """A complete archive whose binary doesn't run (newer glibc, wrong
+        architecture) must not replace a working one."""
+        self.previous()
+        broken = self.log.parent / "broken.tar.gz"
+        data = b"#!/bin/sh\nexit 127\n"
+        with tarfile.open(broken, "w:gz") as tar:
+            info = tarfile.TarInfo("soloist")
+            info.size = len(data)
+            info.mode = 0o755
+            tar.addfile(info, io.BytesIO(data))
+        r = self.run_script(FAKE_TARBALL=str(broken))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.calls()[-1][0], "old")
+        self.assertIn('echo "soloist old"', (self.data / "soloist").read_text())
+
+    def test_download_has_time_limits(self):
+        """A stalled CDN must fail the download, not hang the container."""
+        self.run_script()
+        args = (self.log / "curl_args").read_text().split()
+        self.assertIn("--connect-timeout", args)
+        self.assertIn("--max-time", args)
 
     def test_ws_optional(self):
         self.run_script(SOLOIST_WS="127.0.0.1:9090")

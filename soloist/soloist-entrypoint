@@ -28,16 +28,21 @@ fi
 mkdir -p "$data_dir" "$cache_dir"
 
 # Download and extract next to the current binary; swap it in (rename) only
-# once complete, so a cut download never replaces a working binary.
+# once complete and running (--version), so a cut download or a binary that
+# can't run here (newer glibc, other architecture) never replaces a working
+# one. Time limits: a stalled CDN fails the download instead of hanging.
 tmp=$(mktemp -d "$data_dir/.download.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
-if curl --fail --location --silent --show-error -o "$tmp/soloist.tar.gz" "$SOLOIST_URL" \
+if curl --fail --location --silent --show-error \
+        --connect-timeout 20 --max-time 300 \
+        -o "$tmp/soloist.tar.gz" "$SOLOIST_URL" \
     && tar -xzf "$tmp/soloist.tar.gz" -C "$tmp" soloist \
-    && [ -x "$tmp/soloist" ]; then
+    && [ -x "$tmp/soloist" ] \
+    && "$tmp/soloist" --version > /dev/null 2>&1; then
     mv -f "$tmp/soloist" "$bin"
     log "downloaded $SOLOIST_URL: $("$bin" --version | head -n 1), sha256 $(sha256sum "$bin" | cut -d ' ' -f 1)"
 elif [ -x "$bin" ]; then
-    log "download of $SOLOIST_URL failed: starting the previous download"
+    log "download of $SOLOIST_URL failed or its binary doesn't run: starting the previous download"
 else
     log "download of $SOLOIST_URL failed, and no previous download"
     exit 1
