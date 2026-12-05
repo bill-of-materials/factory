@@ -1,6 +1,6 @@
 # go-librespot isn't packaged by Alpine, and its release binaries are built
 # against glibc: built from source here, against Alpine edge's libraries (the
-# same as the final stage's). cgo: alsa, flac and mpg123 (vorbis is Go).
+# same as the final stage's). cgo: alsa, ogg, vorbis, flac and mpg123.
 FROM ghcr.io/bill-of-materials/alpine3:latest@sha256:f270aba2d86db2b289df0a9d167d4b306bd45f419dd09a8dc7fbec275b6e526c AS go-librespot
 
 # renovate: datasource=github-releases depName=devgianlu/go-librespot
@@ -13,7 +13,8 @@ RUN set -eux \
         'https://dl-cdn.alpinelinux.org/alpine/edge/main' \
         'https://dl-cdn.alpinelinux.org/alpine/edge/community' \
         > /etc/apk/repositories \
-    && apk add --no-cache go gcc musl-dev pkgconf alsa-lib-dev flac-dev mpg123-dev \
+    && apk add --no-cache go gcc musl-dev pkgconf \
+        alsa-lib-dev libogg-dev libvorbis-dev flac-dev mpg123-dev \
     && mkdir /src \
     && curl -fsSL "https://github.com/devgianlu/go-librespot/archive/refs/tags/${GO_LIBRESPOT_VERSION}.tar.gz" \
         | tar -xz -C /src --strip-components=1 \
@@ -77,7 +78,7 @@ RUN set -eux \
         "avahi-tools=${AVAHI_VERSION}" \
         "dbus=${DBUS_VERSION}" \
         "snapweb=${SNAPWEB_VERSION}" \
-        alsa-lib flac-libs mpg123-libs \
+        alsa-lib libogg libvorbis flac-libs mpg123-libs \
         python3 py3-requests py3-websocket-client \
     && mkdir -p /app /run/snapcast /run/dbus /run/avahi-daemon \
     && chown -R app:app /app /run/snapcast /run/dbus /run/avahi-daemon
