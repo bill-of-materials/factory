@@ -9,6 +9,12 @@ fileExistenceTests:
     shouldExist: true
     isExecutableBy: 'any'
 
+  # wpctl (the wireplumber liveness probe) has no --version
+  - name: wpctl
+    path: /usr/bin/wpctl
+    shouldExist: true
+    isExecutableBy: 'any'
+
 commandTests:
   - name: pipewire-version
     command: pipewire
@@ -24,12 +30,6 @@ commandTests:
 
   - name: pw-cli-version
     command: pw-cli
-    args:
-      - --version
-    exitCode: 0
-
-  - name: wpctl-version
-    command: wpctl
     args:
       - --version
     exitCode: 0
