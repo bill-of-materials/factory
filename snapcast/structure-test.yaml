@@ -20,6 +20,15 @@ fileExistenceTests:
     path: /usr/bin/librespot
     shouldExist: true
 
+  - name: go-librespot
+    path: /usr/bin/go-librespot
+    shouldExist: true
+
+  # snapserver's control script for go-librespot
+  - name: meta_go-librespot
+    path: /usr/share/snapserver/plug-ins/meta_go-librespot.py
+    shouldExist: true
+
   - name: shairport-sync
     path: /usr/bin/shairport-sync
     shouldExist: true
@@ -64,6 +73,22 @@ commandTests:
     command: librespot
     args:
       - --version
+    exitCode: 0
+
+  # no --version: --help prints the flags and exits 0 (and proves the
+  # binary loads its musl libraries)
+  - name: go-librespot-help
+    command: go-librespot
+    args:
+      - --help
+    exitCode: 0
+
+  # the control script's imports
+  - name: meta_go-librespot-imports
+    command: python3
+    args:
+      - -c
+      - import requests, websocket
     exitCode: 0
 
   - name: shairport-sync-version
