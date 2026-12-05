@@ -1,0 +1,59 @@
+#!/bin/sh
+# Downloads Spotify Soloist at each start (it may not be redistributed, and
+# its builds expire after 90 days), stores the API key, then runs it.
+# Variables: soloist/README.md.
+set -eu
+
+log() { echo "soloist-entrypoint: $*" >&2; }
+
+if [ -z "${SOLOIST_API_KEY:-}" ]; then
+    log "set SOLOIST_API_KEY to a Spotify Soloist API key"
+    exit 1
+fi
+
+device_name=${SOLOIST_DEVICE_NAME:-Soloist}
+data_dir=${SOLOIST_DATA_DIR:-/data}
+cache_dir=${SOLOIST_CACHE_DIR:-/tmp/soloist-cache}
+bin="$data_dir/soloist"
+
+if [ -z "${SOLOIST_URL:-}" ]; then
+    case "$(uname -m)" in
+        x86_64) arch=x86_64 ;;
+        aarch64) arch=arm64 ;;
+        *) log "no Soloist build for $(uname -m)"; exit 1 ;;
+    esac
+    SOLOIST_URL="https://soloist-builds.spotifycdn.com/soloist_release_$arch.tar.gz"
+fi
+
+mkdir -p "$data_dir" "$cache_dir"
+
+# Download and extract next to the current binary; swap it in (rename) only
+# once complete, so a cut download never replaces a working binary.
+tmp=$(mktemp -d "$data_dir/.download.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+if curl --fail --location --silent --show-error -o "$tmp/soloist.tar.gz" "$SOLOIST_URL" \
+    && tar -xzf "$tmp/soloist.tar.gz" -C "$tmp" soloist \
+    && [ -x "$tmp/soloist" ]; then
+    mv -f "$tmp/soloist" "$bin"
+    log "downloaded $SOLOIST_URL: $("$bin" --version | head -n 1), sha256 $(sha256sum "$bin" | cut -d ' ' -f 1)"
+elif [ -x "$bin" ]; then
+    log "download of $SOLOIST_URL failed: starting the previous download"
+else
+    log "download of $SOLOIST_URL failed, and no previous download"
+    exit 1
+fi
+rm -rf "$tmp"
+trap - EXIT
+
+# The key from stdin, never on a command line (ps)
+printf '%s' "$SOLOIST_API_KEY" | "$bin" setup-api-key --data-dir "$data_dir"
+
+if [ -n "${SOLOIST_WS:-}" ]; then
+    set -- --ws "$SOLOIST_WS" "$@"
+fi
+
+exec "$bin" \
+    --device-name "$device_name" \
+    --data-dir "$data_dir" \
+    --cache-dir "$cache_dir" \
+    "$@"

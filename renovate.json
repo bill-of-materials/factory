@@ -83,6 +83,12 @@
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-r(?<build>\\d+)$"
     },
     {
+      "description": "Debian package versions from repology are upstream versions like 1.4.2 (apt pins <version>-*)",
+      "matchDatasources": ["repology"],
+      "matchPackageNames": ["/^debian_/"],
+      "versioning": "loose"
+    },
+    {
       "description": "CI tooling (workflow docker run images, build runner labels) goes with the GitHub Actions dependencies, not the image rebuilds",
       "groupName": "GitHub Actions dependencies",
       "matchFileNames": [".github/**"]
