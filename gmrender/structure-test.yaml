@@ -1,0 +1,40 @@
+schemaVersion: '2.0.0'
+
+metadataTest:
+  user: 'app'
+
+commandTests:
+  - name: gmediarender-version
+    command: gmediarender
+    args:
+      - --version
+    exitCode: 0
+
+  # the GStreamer output module, the one the pod's --gstout-audiopipe uses
+  - name: gst-output
+    command: gmediarender
+    args:
+      - --list-outputs
+    exitCode: 0
+    expectedOutput:
+      - 'gst'
+
+  # what a cast needs: fetch the stream (souphttpsrc), decode what Navidrome
+  # serves (FLAC, MP3, AAC, Opus, Vorbis), convert, write the FIFO
+  - name: gst-elements
+    command: sh
+    args:
+      - -c
+      - >-
+        for e in souphttpsrc filesink audioconvert audioresample flacparse
+        mpegaudioparse avdec_aac opusdec vorbisdec;
+        do gst-inspect-1.0 --exists "$e" || { echo "missing $e"; exit 1; }; done
+    exitCode: 0
+
+  # HTTPS stream URLs (Navidrome behind a gateway): GIO's TLS module and CAs
+  - name: https-support
+    command: sh
+    args:
+      - -c
+      - ls /usr/lib/*/gio/modules/libgiognutls.so /etc/ssl/certs/ca-certificates.crt
+    exitCode: 0
