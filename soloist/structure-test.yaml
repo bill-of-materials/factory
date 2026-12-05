@@ -1,0 +1,54 @@
+schemaVersion: '2.0.0'
+
+metadataTest:
+  user: 'app'
+
+fileExistenceTests:
+  - name: soloist-entrypoint
+    path: /usr/bin/soloist-entrypoint
+    shouldExist: true
+    isExecutableBy: 'any'
+
+commandTests:
+  - name: pipewire-version
+    command: pipewire
+    args:
+      - --version
+    exitCode: 0
+
+  - name: wireplumber-version
+    command: wireplumber
+    args:
+      - --version
+    exitCode: 0
+
+  - name: pw-cli-version
+    command: pw-cli
+    args:
+      - --version
+    exitCode: 0
+
+  - name: wpctl-version
+    command: wpctl
+    args:
+      - --version
+    exitCode: 0
+
+  # what Soloist and the pipe-tunnel sink need, multiarch paths
+  - name: libraries
+    command: sh
+    args:
+      - -c
+      - >-
+        ls /usr/lib/*/pipewire-0.3/libpipewire-module-pipe-tunnel.so
+        /usr/lib/*/libpipewire-0.3.so.0
+        /usr/lib/*/libatomic.so.1
+    exitCode: 0
+
+  # Soloist may not be redistributed: never in the image
+  - name: no-soloist-binary
+    command: sh
+    args:
+      - -c
+      - '! command -v soloist && ! find / -xdev -name soloist -type f 2>/dev/null | grep -q .'
+    exitCode: 0
