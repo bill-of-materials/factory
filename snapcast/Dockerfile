@@ -4,7 +4,7 @@
 FROM ghcr.io/bill-of-materials/alpine3:latest@sha256:3c1164863d9364b2647fade00c8407b2091b688fc8971655cdbdead526af27c4 AS go-librespot
 
 # renovate: datasource=github-releases depName=devgianlu/go-librespot
-ARG GO_LIBRESPOT_VERSION=v0.10.7
+ARG GO_LIBRESPOT_VERSION=v0.10.8
 
 USER root
 
