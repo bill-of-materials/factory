@@ -41,7 +41,7 @@ ARG SHAIRPORT_SYNC_VERSION=5.5.1-r0
 # renovate: datasource=repology depName=alpine_edge/avahi
 ARG AVAHI_VERSION=0.9_rc5-r1
 # renovate: datasource=repology depName=alpine_edge/dbus
-ARG DBUS_VERSION=1.16.4-r1
+ARG DBUS_VERSION=1.16.6-r0
 # renovate: datasource=repology depName=alpine_edge/snapweb
 ARG SNAPWEB_VERSION=0.9.2-r1
 
