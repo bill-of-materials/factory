@@ -1,4 +1,4 @@
-FROM ghcr.io/bill-of-materials/alpine3:latest@sha256:3c1164863d9364b2647fade00c8407b2091b688fc8971655cdbdead526af27c4
+FROM ghcr.io/bill-of-materials/alpine3:latest@sha256:a1134bed86a4eae5ba30d353e4a919edf09549b0e912ea42df38f9fcd39be257
 
 LABEL org.opencontainers.image.title="ghcr.io/bill-of-materials/ninjam"
 LABEL org.opencontainers.image.description="NINJAM server (ninjamsrv) built from source on the alpine3 base image."

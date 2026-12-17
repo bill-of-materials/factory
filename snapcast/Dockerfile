@@ -1,7 +1,7 @@
 # go-librespot isn't packaged by Alpine, and its release binaries are built
 # against glibc: built from source here, against Alpine edge's libraries (the
 # same as the final stage's). cgo: alsa, ogg, vorbis, flac and mpg123.
-FROM ghcr.io/bill-of-materials/alpine3:latest@sha256:3c1164863d9364b2647fade00c8407b2091b688fc8971655cdbdead526af27c4 AS go-librespot
+FROM ghcr.io/bill-of-materials/alpine3:latest@sha256:a1134bed86a4eae5ba30d353e4a919edf09549b0e912ea42df38f9fcd39be257 AS go-librespot
 
 # renovate: datasource=github-releases depName=devgianlu/go-librespot
 ARG GO_LIBRESPOT_VERSION=v0.10.8
@@ -23,7 +23,7 @@ RUN set -eux \
         -ldflags "-s -w -X github.com/devgianlu/go-librespot.version=${GO_LIBRESPOT_VERSION}" \
         -o /usr/local/bin/go-librespot ./cmd/daemon
 
-FROM ghcr.io/bill-of-materials/alpine3:latest@sha256:3c1164863d9364b2647fade00c8407b2091b688fc8971655cdbdead526af27c4
+FROM ghcr.io/bill-of-materials/alpine3:latest@sha256:a1134bed86a4eae5ba30d353e4a919edf09549b0e912ea42df38f9fcd39be257
 
 LABEL org.opencontainers.image.title="ghcr.io/bill-of-materials/snapcast-server"
 LABEL org.opencontainers.image.description="Snapcast server (snapserver) with snapweb, Spotify Connect (librespot or go-librespot) and AirPlay (shairport-sync) on the alpine3 base image."
