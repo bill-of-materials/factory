@@ -1,4 +1,4 @@
-FROM ghcr.io/bill-of-materials/debian13-slim:latest@sha256:ccb09cbb59118972ecc306f348df57779f130afad9d3971574754be674536af4
+FROM ghcr.io/bill-of-materials/debian13-slim:latest@sha256:c234c92318e0974eab739343113303b0655c736edf1fa5262544fcf5e2338e2c
 
 LABEL org.opencontainers.image.title="ghcr.io/bill-of-materials/gmrender"
 LABEL org.opencontainers.image.description="gmrender-resurrect, a UPnP/DLNA media renderer, with GStreamer's decoders, on the debian13-slim base image."
