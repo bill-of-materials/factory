@@ -9,15 +9,6 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Container images run with `docker run` inside workflow steps (e.g. actionlint)",
-      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
-      "matchStrings": [
-        "docker run [^\\n]*?(?<depName>[a-z0-9][a-z0-9./_-]*):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
-      ],
-      "datasourceTemplate": "docker"
-    },
-    {
-      "customType": "regex",
       "description": "GitHub-hosted runner labels used by the image build matrix",
       "managerFilePatterns": ["/^\\.github/scripts/factory_ci/images\\.py$/"],
       "matchStrings": [
@@ -89,9 +80,9 @@
       "versioning": "loose"
     },
     {
-      "description": "CI tooling (workflow docker run images, build runner labels) goes with the GitHub Actions dependencies, not the image rebuilds",
+      "description": "CI tooling (mise tools, build runner labels) goes with the GitHub Actions dependencies, not the image rebuilds",
       "groupName": "GitHub Actions dependencies",
-      "matchFileNames": [".github/**"]
+      "matchFileNames": [".github/**", "mise.toml"]
     }
   ]
 }

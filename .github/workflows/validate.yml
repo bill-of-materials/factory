@@ -6,13 +6,18 @@ on:
 permissions:
   contents: read
 
-env:
-  # renovate: datasource=github-releases depName=GoogleContainerTools/container-structure-test
-  CST_VERSION: v1.22.1
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   ci-tests:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -20,14 +25,18 @@ jobs:
       - name: Unit tests
         run: (cd .github/scripts && python3 -m unittest discover -s tests -t . -v)
 
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: arbitre
+
       - name: Lint workflows
-        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+        run: arbitre --color=always
 
   discover:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     outputs:
       matrix: ${{ steps.images.outputs.matrix }}
-      has_images: ${{ steps.images.outputs.has_images }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -44,6 +53,7 @@ jobs:
     name: structure-test (${{ matrix.image }}, ${{ matrix.platform }})
     needs: discover
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -77,16 +87,10 @@ jobs:
             -t "local/$IMAGE:test" \
             "$IMAGE"
 
-      - name: Install Container Structure Test
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         if: matrix.image != '__none__'
-        env:
-          CST_ARCH: ${{ matrix.cst_arch }}
-        run: |
-          curl -fsSL \
-            -o container-structure-test \
-            "https://github.com/GoogleContainerTools/container-structure-test/releases/download/${CST_VERSION}/container-structure-test-linux-${CST_ARCH}"
-          chmod +x container-structure-test
-          sudo mv container-structure-test /usr/local/bin/
+        with:
+          install_args: container-structure-test
 
       - name: Run Container Structure Test (${{ matrix.platform }})
         if: matrix.image != '__none__'
@@ -105,11 +109,11 @@ jobs:
       - discover
       - structure-test
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     if: ${{ always() }}
 
     steps:
       - name: Check validation results
-        shell: bash
         run: |
           echo "ci-tests:       ${{ needs.ci-tests.result }}"
           echo "discover:       ${{ needs.discover.result }}"
