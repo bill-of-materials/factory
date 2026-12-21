@@ -1,4 +1,4 @@
-FROM docker.io/library/debian:trixie-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747
+FROM docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 
 LABEL org.opencontainers.image.title="ghcr.io/bill-of-materials/debian13-slim"
 LABEL org.opencontainers.image.description="Hardened Debian 13 (trixie) slim base image with a non-root app user, dumb-init, curl and CA certificates."
