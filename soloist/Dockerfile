@@ -1,4 +1,4 @@
-FROM ghcr.io/bill-of-materials/debian13-slim:latest@sha256:8583634f6fa9739c87f6b6ab7da9f85be04b05c355cbb3d395b619ff6381f301
+FROM ghcr.io/bill-of-materials/debian13-slim:latest@sha256:ccb09cbb59118972ecc306f348df57779f130afad9d3971574754be674536af4
 
 LABEL org.opencontainers.image.title="ghcr.io/bill-of-materials/soloist"
 LABEL org.opencontainers.image.description="Spotify Soloist runtime (PipeWire, WirePlumber) on the debian13-slim base image; Soloist itself is downloaded from Spotify at each start, never shipped."
