@@ -29,12 +29,12 @@ class ImagesTest(unittest.TestCase):
         self.assertEqual(read_platforms(self.root, "ninjam"), ["linux/amd64", "linux/arm64"])
 
     def test_runner_mapping(self):
-        self.assertEqual(runner_for("linux/amd64"), {"runner": "ubuntu-24.04", "qemu": False, "cst_arch": "amd64"})
-        self.assertEqual(runner_for("linux/arm64"), {"runner": "ubuntu-24.04-arm", "qemu": False, "cst_arch": "arm64"})
-        self.assertEqual(runner_for("linux/arm/v7"), {"runner": "ubuntu-24.04", "qemu": True, "cst_arch": "amd64"})
+        self.assertEqual(runner_for("linux/amd64"), {"runner": "ubuntu-24.04", "qemu": False})
+        self.assertEqual(runner_for("linux/arm64"), {"runner": "ubuntu-24.04-arm", "qemu": False})
+        self.assertEqual(runner_for("linux/arm/v7"), {"runner": "ubuntu-24.04", "qemu": True})
 
     def test_unknown_platform_falls_back_to_qemu(self):
-        self.assertEqual(runner_for("linux/riscv64"), {"runner": "ubuntu-24.04", "qemu": True, "cst_arch": "amd64"})
+        self.assertEqual(runner_for("linux/riscv64"), {"runner": "ubuntu-24.04", "qemu": True})
 
     def test_platform_slug(self):
         self.assertEqual(platform_slug("linux/arm/v7"), "linux-arm-v7")
@@ -45,7 +45,7 @@ class ImagesTest(unittest.TestCase):
         v7 = [e for e in matrix if e["slug"] == "linux-arm-v7"][0]
         self.assertEqual(v7, {
             "image": "alpine3", "platform": "linux/arm/v7", "slug": "linux-arm-v7",
-            "runner": "ubuntu-24.04", "qemu": True, "cst_arch": "amd64",
+            "runner": "ubuntu-24.04", "qemu": True,
         })
 
     def test_list_images_ignores_dirs_without_dockerfile(self):

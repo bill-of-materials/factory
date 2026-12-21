@@ -13,15 +13,18 @@ concurrency:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 env:
-  # renovate: datasource=github-releases depName=GoogleContainerTools/container-structure-test
-  CST_VERSION: v1.22.1
   REGISTRY: ghcr.io/bill-of-materials
 
 jobs:
   plan:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: read
       packages: read
@@ -30,7 +33,6 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       has_builds: ${{ steps.plan.outputs.has_builds }}
       has_releases: ${{ steps.plan.outputs.has_releases }}
-      errors: ${{ steps.plan.outputs.errors }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -67,6 +69,7 @@ jobs:
     needs: plan
     if: ${{ !cancelled() && needs.plan.outputs.has_builds == 'true' }}
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -120,15 +123,11 @@ jobs:
             IMAGE_REVISION=${{ github.sha }}
             IMAGE_CREATED=${{ steps.meta.outputs.created }}
 
-      - name: Install Container Structure Test
-        env:
-          CST_ARCH: ${{ matrix.cst_arch }}
-        run: |
-          curl -fsSL \
-            -o container-structure-test \
-            "https://github.com/GoogleContainerTools/container-structure-test/releases/download/${CST_VERSION}/container-structure-test-linux-${CST_ARCH}"
-          chmod +x container-structure-test
-          sudo mv container-structure-test /usr/local/bin/
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: container-structure-test
+          # This job publishes images: never restore a cache into it.
+          cache: false
 
       - name: Test pushed digest (${{ matrix.platform }})
         env:
@@ -194,6 +193,7 @@ jobs:
       - build
     if: ${{ !cancelled() && needs.plan.outputs.has_releases == 'true' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:

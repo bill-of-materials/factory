@@ -55,8 +55,8 @@ GitHub Release, with a note saying it was removed from the registry.
 
 Renovate keeps every pinned version in this repository up to date: base
 images and actions (by digest), workflow runner labels, the build runners in
-`.github/scripts/factory_ci/images.py`, `docker run` images in workflows, and
-tool versions in workflow `env` (`# renovate:` comment above a `*_VERSION`).
+`.github/scripts/factory_ci/images.py`, and the CI tools in `mise.toml`
+(arbitre, container-structure-test) with their checksums in `mise.lock`.
 
 To pin something new in a Dockerfile, annotate the `ARG`:
 
@@ -91,7 +91,7 @@ python3 .github/scripts/ci.py readme-cell --image <image>
 flowchart TD
     subgraph PR["Pull request (validate)"]
         direction LR
-        U["CI unit tests + actionlint"]
+        U["CI unit tests + arbitre"]
         PB["Build each changed image<br/>for each of its platforms"] --> PT["Structure tests"]
     end
     subgraph Main["Push to main (release)"]
@@ -108,8 +108,9 @@ flowchart TD
     end
 ```
 
-Pull requests run `validate`: the CI unit tests and actionlint, then a build
-and structure test for every platform of each image the PR changes. The
+Pull requests run `validate`: the CI unit tests and the arbitre workflow lint,
+then a build and structure test for every platform of each image the PR
+changes. The
 `validation-required` check sums them up. Images are only published by the
 `release` workflow on `main`; nothing is pushed from a pull request or by hand.
 
@@ -144,9 +145,11 @@ image has one). Merging to `main` releases it as `1.0.0`. Do the
 
 ## Build and test locally
 
-The same commands as the `validate` workflow, from the repository root:
+The same commands as the `validate` workflow, from the repository root. The
+tools come from `mise.toml` (`mise install`; checksums in `mise.lock`):
 
 ```bash
+arbitre
 image=snapcast platform=linux/arm64
 docker buildx build --platform "$platform" --load -t "local/$image:test" "$image"
 container-structure-test test --platform "$platform" \
