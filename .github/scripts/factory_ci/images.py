@@ -5,10 +5,10 @@ from pathlib import Path
 DEFAULT_PLATFORMS = ["linux/amd64", "linux/arm64", "linux/arm/v7"]
 
 _NATIVE_RUNNERS = {
-    "linux/amd64": {"runner": "ubuntu-24.04", "qemu": False},
-    "linux/arm64": {"runner": "ubuntu-24.04-arm", "qemu": False},
+    "linux/amd64": {"runner": "ubuntu-26.04", "qemu": False},
+    "linux/arm64": {"runner": "ubuntu-26.04-arm", "qemu": False},
 }
-_QEMU_RUNNER = {"runner": "ubuntu-24.04", "qemu": True}
+_QEMU_RUNNER = {"runner": "ubuntu-26.04", "qemu": True}
 
 
 def list_images(root: Path) -> list[str]:
