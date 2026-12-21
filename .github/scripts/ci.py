@@ -16,7 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 NONE_ENTRY = {
     "image": "__none__", "platform": "__none__", "slug": "none",
-    "runner": "ubuntu-24.04", "qemu": False,
+    "runner": "ubuntu-26.04", "qemu": False,
 }
 RELEASE_NONE_ENTRY = {**NONE_ENTRY, "version": "__none__"}
 
