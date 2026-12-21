@@ -57,6 +57,9 @@ Renovate keeps every pinned version in this repository up to date: base
 images and actions (by digest), workflow runner labels, the build runners in
 `.github/scripts/factory_ci/images.py`, and the CI tools in `mise.toml`
 (arbitre, container-structure-test) with their checksums in `mise.lock`.
+Patches and digests (same tag, new build, git revisions) are merged by
+Renovate once `validation-required` passed, and so released; minors and
+majors wait for a person.
 
 To pin something new in a Dockerfile, annotate the `ARG`:
 
