@@ -16,7 +16,7 @@ defaults:
 
 jobs:
   ci-tests:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
 
     steps:
@@ -33,7 +33,7 @@ jobs:
         run: arbitre --color=always
 
   discover:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
       matrix: ${{ steps.images.outputs.matrix }}
@@ -108,7 +108,7 @@ jobs:
       - ci-tests
       - discover
       - structure-test
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     if: ${{ always() }}
 
