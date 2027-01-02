@@ -25,7 +25,7 @@ jobs:
       - name: Unit tests
         run: (cd .github/scripts && python3 -m unittest discover -s tests -t . -v)
 
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: jdx/mise-action@bc30249b41c81d3b2b854c6d75811b645312ae9f # v5.9.1
         with:
           install_args: arbitre
 
@@ -87,7 +87,7 @@ jobs:
             -t "local/$IMAGE:test" \
             "$IMAGE"
 
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: jdx/mise-action@bc30249b41c81d3b2b854c6d75811b645312ae9f # v5.9.1
         if: matrix.image != '__none__'
         with:
           install_args: container-structure-test
